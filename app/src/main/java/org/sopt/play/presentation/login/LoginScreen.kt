@@ -47,10 +47,20 @@ fun LoginRoute(
             when (sideEffect) {
                 LoginSideEffect.NavigateToHome -> onLoginSuccess()
 
-            LoginSideEffect.ShowLoginFailToast -> Toast.makeText(context, "이메일 또는 비밀번호가 올바르지 않아요.", Toast.LENGTH_SHORT,).show()
+                LoginSideEffect.ShowLoginFailToast -> Toast.makeText(
+                    context,
+                    "이메일 또는 비밀번호가 올바르지 않아요.",
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                LoginSideEffect.ShowAuthorizationFailToast -> Toast.makeText(
+                    context,
+                    "인증 코드 발급에 실패했어요. 다시 시도해주세요.",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
     }
-}
 
     LoginScreen(
         uiState = uiState,

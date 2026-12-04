@@ -43,24 +43,32 @@ class LoginViewModel(
         val isSuccess = state.email == registered.email && state.password == registered.password
 
         viewModelScope.launch {
-            if (isSuccess) {
+            if (!isSuccess) {
+                _sideEffect.emit(LoginSideEffect.ShowLoginFailToast)
+                return@launch
+            }
+
+            // 인증 코드 발급에 실패하면 홈으로 넘어가지 않고 로그인 화면에 머물러요
+            val isIssued = issueAuthorizationCode()
+            if (isIssued) {
                 UserSession.name = registered.name
-                issueAuthorizationCode()
                 _sideEffect.emit(LoginSideEffect.NavigateToHome)
             } else {
-                _sideEffect.emit(LoginSideEffect.ShowLoginFailToast)
+                _sideEffect.emit(LoginSideEffect.ShowAuthorizationFailToast)
             }
         }
     }
 
-    private suspend fun issueAuthorizationCode() {
-        runCatching {
+    // 발급에 성공하면 true, 실패하면 false
+    private suspend fun issueAuthorizationCode(): Boolean {
+        val authorizationCode = runCatching {
             memberService.issueAuthorizationCode(
                 AuthorizationCodeRequest(part = ANDROID_PART),
-            )
-        }.onSuccess { response ->
-            UserSession.authorizationCode = response.data?.authorizationCode
-        }
+            ).data?.authorizationCode
+        }.getOrNull() ?: return false
+
+        UserSession.authorizationCode = authorizationCode
+        return true
     }
 
     companion object {

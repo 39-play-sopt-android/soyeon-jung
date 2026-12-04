@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
@@ -31,7 +32,7 @@ fun SoptFloatingButton(
             .size(60.dp)
             .dropShadow(
                 shape = CircleShape,
-                shadow = androidx.compose.ui.graphics.shadow.Shadow(
+                shadow = Shadow(
                     radius = 12.dp,
                     color = Color.Black.copy(alpha = 0.15f),
                     offset = DpOffset(x = 0.dp, y = 4.dp),

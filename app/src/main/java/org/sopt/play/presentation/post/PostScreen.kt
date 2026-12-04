@@ -103,7 +103,7 @@ fun PostScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
 
-            if (!uiState.isEmpty) {
+            if (!uiState.isSearchResultEmpty) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
@@ -131,7 +131,7 @@ fun PostScreen(
         }
 
         // 피그마처럼 검색창 아래가 아니라 화면 정가운데에 배치
-        if (uiState.isEmpty) {
+        if (uiState.isSearchResultEmpty) {
             Text(
                 text = "검색 결과가 없습니다.",
                 style = SoptTypography.m18,

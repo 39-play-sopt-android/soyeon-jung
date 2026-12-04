@@ -2,6 +2,8 @@ package org.sopt.play.presentation.post
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -26,22 +28,29 @@ class PostViewModel : ViewModel() {
     private val _sideEffect = MutableSharedFlow<PostSideEffect>()
     val sideEffect: SharedFlow<PostSideEffect> = _sideEffect.asSharedFlow()
 
+    // 진행 중인 목록 조회 요청 (새로 조회하면 이전 요청은 취소)
+    private var getPostsJob: Job? = null
+
     // 게시글 페이지 첫 진입 시 목록 조회
     init {
         getPosts()
     }
 
     fun onKeywordChange(keyword: String) {
+        // 서버 규칙: 검색어는 최대 50자
+        if (keyword.length > MAX_KEYWORD_LENGTH) return
         _uiState.update { it.copy(keyword = keyword) }
     }
 
     fun onSearch() {
         val keyword = _uiState.value.keyword.trim()
         // 서버 규칙: 검색어는 2자 이상 (비어 있으면 전체 목록)
-        if (keyword.length == 1) {
+        if (keyword.length in 1 until MIN_KEYWORD_LENGTH) {
             viewModelScope.launch { showToast("검색어는 2자 이상 입력해주세요.") }
             return
         }
+        // 실제로 검색한 값을 따로 저장 → 작성/수정/삭제 후에도 이 값으로 다시 조회
+        _uiState.update { it.copy(searchedKeyword = keyword.ifBlank { null }) }
         getPosts()
     }
 
@@ -64,7 +73,7 @@ class PostViewModel : ViewModel() {
     }
 
     fun onTitleChange(title: String) {
-        // 20자를 넘으면 아예 반영하지 않아서 입력이 안 돼요
+        // 20자를 넘으면 아예 반영하지 않아서 입력이 안 됨
         if (title.length > PostEditorState.MAX_TITLE_LENGTH) return
         _uiState.update { it.copy(editor = it.editor?.copy(title = title)) }
     }
@@ -137,17 +146,19 @@ class PostViewModel : ViewModel() {
     }
 
     private fun getPosts() {
-        viewModelScope.launch {
+        getPostsJob?.cancel()
+        getPostsJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            // 비어 있으면 null → 쿼리 없이 전체 목록
-            val keyword = _uiState.value.keyword.trim().ifBlank { null }
+            val keyword = _uiState.value.searchedKeyword
 
             runCatching {
                 postService.getPosts(keyword = keyword)
             }.onSuccess { response ->
                 val posts = response.data?.posts.orEmpty().map { it.toPostItem() }
                 _uiState.update { it.copy(posts = posts, isLoading = false) }
-            }.onFailure {
+            }.onFailure { throwable ->
+                // 새 요청 때문에 취소된 거면 실패 토스트를 띄우지 않음
+                if (throwable is CancellationException) throw throwable
                 _uiState.update { it.copy(isLoading = false) }
                 showToast("게시글을 불러오지 못했어요.")
             }
@@ -156,5 +167,10 @@ class PostViewModel : ViewModel() {
 
     private suspend fun showToast(message: String) {
         _sideEffect.emit(PostSideEffect.ShowToast(message))
+    }
+
+    companion object {
+        private const val MIN_KEYWORD_LENGTH = 2
+        private const val MAX_KEYWORD_LENGTH = 50
     }
 }

@@ -1,23 +1,21 @@
-package org.sopt.play.core.designsystem.component
+package org.sopt.play.presentation.post.component
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.sopt.play.core.designsystem.theme.Gray1
@@ -26,10 +24,9 @@ import org.sopt.play.core.designsystem.theme.Gray5
 import org.sopt.play.core.designsystem.theme.PlaySoptTheme
 import org.sopt.play.core.designsystem.theme.SoptTypography
 
-// 공통 컴포넌트라서 게시글 모델 대신 필요한 값만 받아요 (3주차 리뷰 반영)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SoptPostCard(
+fun PostCard(
     author: String,
     createdAt: String,
     title: String,
@@ -59,11 +56,10 @@ fun SoptPostCard(
                 style = SoptTypography.m12,
                 color = Gray3,
             )
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(12.dp)
-                    .background(Gray3),
+            VerticalDivider(
+                modifier = Modifier.height(12.dp),
+                thickness = 1.dp,
+                color = Gray3,
             )
             Text(
                 text = createdAt,
@@ -72,6 +68,7 @@ fun SoptPostCard(
             )
         }
 
+        // 상세 화면이 없어서 제목과 본문을 자르지 않고 전부 보여줘요
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -79,15 +76,11 @@ fun SoptPostCard(
                 text = title,
                 style = SoptTypography.m16,
                 color = Gray5,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = content,
                 style = SoptTypography.m14,
                 color = Gray5,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -95,9 +88,9 @@ fun SoptPostCard(
 
 @Preview(showBackground = true)
 @Composable
-private fun SoptPostCardPreview() {
+private fun PostCardPreview() {
     PlaySoptTheme {
-        SoptPostCard(
+        PostCard(
             author = "김솝트",
             createdAt = "2026.11.25",
             title = "제목",

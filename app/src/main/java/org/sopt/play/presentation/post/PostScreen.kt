@@ -22,13 +22,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.sopt.play.core.designsystem.component.SoptFloatingButton
-import org.sopt.play.core.designsystem.component.SoptPostCard
 import org.sopt.play.core.designsystem.component.SoptSearchTextField
 import org.sopt.play.core.designsystem.theme.Gray3
 import org.sopt.play.core.designsystem.theme.PlaySoptTheme
 import org.sopt.play.core.designsystem.theme.SoptTypography
 import org.sopt.play.core.designsystem.theme.White
 import org.sopt.play.presentation.post.component.PostBottomSheet
+import org.sopt.play.presentation.post.component.PostCard
 import org.sopt.play.presentation.post.component.PostDeleteDialog
 import org.sopt.play.presentation.post.model.PostItem
 
@@ -117,7 +117,7 @@ fun PostScreen(
                         items = uiState.posts,
                         key = { it.id },
                     ) { post ->
-                        SoptPostCard(
+                        PostCard(
                             author = post.author,
                             createdAt = post.createdAt,
                             title = post.title,

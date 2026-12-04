@@ -33,5 +33,5 @@ interface PostService {
     @DELETE("api/v1/posts/{postId}")
     suspend fun deletePost(
         @Path("postId") postId: Long,
-    )
+    ): BaseResponse<Unit>
 }

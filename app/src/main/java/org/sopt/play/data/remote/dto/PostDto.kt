@@ -28,7 +28,7 @@ data class PostResponse(
     @SerialName("createdAt")
     val createdAt: String,
     @SerialName("updatedAt")
-    val updatedAt: String? = null,
+    val updatedAt: String,
 )
 
 // POST /api/v1/posts 요청 바디

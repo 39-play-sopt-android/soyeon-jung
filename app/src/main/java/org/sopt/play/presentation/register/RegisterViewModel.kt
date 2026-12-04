@@ -19,6 +19,8 @@ class RegisterViewModel : ViewModel() {
     val sideEffect: SharedFlow<RegisterSideEffect> = _sideEffect.asSharedFlow()
 
     fun onNameChange(name: String) {
+        // 게시글 author가 1~20자라서 이름도 20자까지만 입력돼요
+        if (name.length > MAX_NAME_LENGTH) return
         _uiState.update { it.copy(name = name) }
     }
 
@@ -46,5 +48,9 @@ class RegisterViewModel : ViewModel() {
                 ),
             )
         }
+    }
+
+    companion object {
+        private const val MAX_NAME_LENGTH = 20
     }
 }
